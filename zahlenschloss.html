@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zahlenschloss Aufgabe 9</title>
+<meta name="claude:search" content="Ein grafisches Zahlenschloss für den Mathematikunterricht. Schüler drehen sieben Räder auf ihre Lösungen zu einer Aufgabe über Punkte in einer Ebene und prüfen die Kombination. Bei richtiger Lösung springt der Bügel des Messing-Vorhängeschlosses animiert auf. Ähnlich einem Escape-Room-Rätsel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: spielerisch, wie ein Escape-Room im Klassenraum
+   IDEA: ein echtes Messing-Vorhängeschloss mit Zahlenrädern
+   PICTURE: das Schloss selbst, groß in der Mitte; Bügel springt auf
+   COLOUR and TYPE: tiefes Tafelgrün, Messing, Stahl; Barlow Condensed für Ziffern
+   LAYOUT: Titel oben, Schloss mittig, Rückmeldung darunter */
+:root{color-scheme:dark;--bg:#123029;--bg2:#0c221d;--ink:#eef3ef;--mute:#a9c2b9;--brass:#d6a443;--ok:#7be0a6;--bad:#ff8a73}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,#1b4339,var(--bg) 55%,var(--bg2));color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{text-align:center;padding:28px 16px 6px;max-width:640px}
+h1{font:700 clamp(32px,7vw,46px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px;text-wrap:balance}
+header p{margin:0;color:var(--mute)}
+</style>
+<header>
+  <h1>Knackt das Schloss!</h1>
+  <p>Stellt eure Ergebnisse zu Aufgabe 9 ein. Nur mit allen sieben richtigen Rädern springt das Schloss auf.</p>
+</header>
+
+<style>
+.stage{position:relative;width:min(430px,94vw);margin:18px auto 0;perspective:900px}
+.shackle{display:block;width:62%;margin:0 auto -34px;position:relative;z-index:0;transform-origin:16% 100%;transition:transform .55s cubic-bezier(.3,1.6,.5,1)}
+.stage.open .shackle{transform:translateY(-34px)}
+.stage.swing .shackle{transform:translateY(-34px) rotateY(-150deg);transition:transform .9s cubic-bezier(.4,.1,.3,1)}
+.body{position:relative;z-index:1;border-radius:26px;padding:18px 16px 22px;background:linear-gradient(160deg,#f3d27e 0%,#d6a443 35%,#a8761f 75%,#8a5d14);box-shadow:inset 0 2px 0 #fff3c4,inset 0 -6px 14px #6b450c,0 18px 40px #0008;transition:transform .4s,box-shadow .6s}
+.stage.open .body{box-shadow:inset 0 2px 0 #fff3c4,inset 0 -6px 14px #6b450c,0 0 0 4px #7be0a688,0 0 60px #7be0a6aa}
+.body.shake{animation:shake .5s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.brand{text-align:center;font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.04em;color:#5a3a08;opacity:.75;margin-bottom:10px}
+.row{background:linear-gradient(#3a2a0e,#5a4116);border-radius:14px;padding:10px 8px 6px;box-shadow:inset 0 3px 8px #000a;margin-bottom:12px}
+.row h2{margin:0 0 6px;text-align:center;font:600 14px Barlow,sans-serif;color:#f3dfa8}
+.wheels{display:flex;justify-content:center;gap:8px}
+.w{display:flex;flex-direction:column;align-items:center;width:72px}
+.w button{all:unset;cursor:pointer;width:44px;height:30px;display:grid;place-items:center;color:#f3dfa8;font-size:14px;border-radius:8px}
+.w button:focus-visible,.win:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.w button:active{background:#ffffff22}
+.win{position:relative;width:100%;height:120px;overflow:hidden;border-radius:10px;background:linear-gradient(90deg,#9aa3a8,#eef1f2 30%,#fff 50%,#e3e7e9 70%,#8d969b);box-shadow:inset 0 10px 14px #0007,inset 0 -10px 14px #0007;touch-action:none;cursor:ns-resize;outline:none}
+.win::after{content:"";position:absolute;left:0;right:0;top:40px;height:40px;border-block:2px solid #c0392b88;pointer-events:none}
+.strip{position:absolute;left:0;right:0;top:0;transition:transform .28s cubic-bezier(.3,1.3,.5,1)}
+.strip div{height:40px;display:grid;place-items:center;font:700 28px/1 "Barlow Condensed",sans-serif;color:#1d2326}
+.strip div.t{font-size:19px}
+.w label{font:600 15px Barlow,sans-serif;color:#f3dfa8;margin-top:2px}
+.go{display:block;margin:4px auto 0;font:700 20px "Barlow Condensed",sans-serif;padding:12px 30px;min-height:48px;border:0;border-radius:999px;background:#1d2b28;color:#f3dfa8;box-shadow:0 4px 0 #0a1210;cursor:pointer}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #0a1210}
+.go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hint{font-size:13px;color:#5a3a08;text-align:center;margin:8px 0 0}
+</style>
+<div class="stage" id="stage">
+  <svg class="shackle" viewBox="0 0 200 170" aria-hidden="true">
+    <defs><linearGradient id="st" x1="0" x2="1"><stop offset="0" stop-color="#6d767c"/><stop offset=".45" stop-color="#f4f7f8"/><stop offset="1" stop-color="#5d666b"/></linearGradient></defs>
+    <path d="M32 170 V86 a68 68 0 0 1 136 0 V170" fill="none" stroke="#2a3033" stroke-width="34"/>
+    <path d="M32 170 V86 a68 68 0 0 1 136 0 V170" fill="none" stroke="url(#st)" stroke-width="28"/>
+  </svg>
+  <div class="body" id="lock">
+    <div class="brand">Ebenen-Tresor · Aufgabe 9</div>
+    <div class="row"><h2>9a · Liegt der Punkt in E?</h2><div class="wheels" id="ra"></div></div>
+    <div class="row"><h2>9b · Wert für a</h2><div class="wheels" id="rb"></div></div>
+    <button class="go" id="go">Öffnen</button>
+    <p class="hint">Räder drehen: Pfeile tippen, wischen oder Pfeiltasten</p>
+  </div>
+</div>
+
+<style>
+.msg{min-height:76px;width:min(430px,94vw);margin:18px auto 0;text-align:center;font-weight:600;font-size:17px}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok);font-size:20px}
+.msg small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.again{all:unset;cursor:pointer;color:var(--mute);text-decoration:underline;font-size:14px;margin:4px auto 28px;padding:10px}
+.again:focus-visible{outline:2px solid #fff}
+.conf{position:fixed;top:-20px;width:10px;height:16px;border-radius:2px;pointer-events:none;z-index:9;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<div class="msg" id="msg" role="status" aria-live="polite"></div>
+<button class="again" id="reset">Schloss zurücksetzen</button>
+
+<script>
+{
+const A=[["ja","nein"],["ja","nein"],["ja","nein"]];
+const D=["0","1","2","3","4","5","6","7","8","9"];
+const B=[D,D,D,[...D,"jedes","keins"]];
+const LA=["A","B","C"],LB=["(1)","(2)","(3)","(4)"];
+const KEY={a:"c96knl",b:"co2tq3"};
+const h=s=>{let a=0x811c9dc5;for(const c of "ma30-"+s){a^=c.charCodeAt(0);a=Math.imul(a,16777619)>>>0}return a.toString(36)};
+let ac=null;
+const tone=(f,d,v=.05,type="square")=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+const wheels=[];
+function make(host,opts,labels,grp){
+  opts.forEach((items,i)=>{
+    const w=document.createElement("div");w.className="w";
+    w.innerHTML=`<button aria-label="hoch">▲</button><div class="win" tabindex="0" role="spinbutton" aria-label="${grp} ${labels[i]}"><div class="strip">${items.map(t=>`<div class="${t.length>2?"t":""}">${t}</div>`).join("")}</div></div><button aria-label="runter">▼</button><label>${labels[i]}</label>`;
+    host.appendChild(w);
+    const st={items,i:0,strip:w.querySelector(".strip"),win:w.querySelector(".win")};
+    const set=n=>{st.i=(n+items.length)%items.length;st.strip.style.transform=`translateY(${40-st.i*40}px)`;st.win.setAttribute("aria-valuetext",items[st.i]);tone(1800,.03,.03)};
+    st.set=set;set(0);
+    const [up,dn]=w.querySelectorAll("button");
+    up.onclick=()=>set(st.i-1);dn.onclick=()=>set(st.i+1);
+    st.win.addEventListener("keydown",e=>{if(e.key==="ArrowUp"){e.preventDefault();set(st.i-1)}if(e.key==="ArrowDown"){e.preventDefault();set(st.i+1)}});
+    let y0=null;
+    st.win.addEventListener("pointerdown",e=>{y0=e.clientY;st.win.setPointerCapture(e.pointerId)});
+    st.win.addEventListener("pointermove",e=>{if(y0===null)return;const d=e.clientY-y0;if(Math.abs(d)>26){set(st.i+(d<0?1:-1));y0=e.clientY}});
+    st.win.addEventListener("pointerup",()=>y0=null);
+    st.win.addEventListener("wheel",e=>{e.preventDefault();set(st.i+(e.deltaY>0?1:-1))},{passive:false});
+    wheels.push(st);
+  });
+}
+make(document.getElementById("ra"),A,LA,"Punkt");
+make(document.getElementById("rb"),B,LB,"Wert");
+const stage=document.getElementById("stage"),lock=document.getElementById("lock"),msg=document.getElementById("msg");
+let tries=0,open=false;
+document.getElementById("go").onclick=()=>{
+  if(open)return;
+  const v=wheels.map(w=>w.items[w.i]);
+  const okA=h(v.slice(0,3).join("|"))===KEY.a,okB=h(v.slice(3).join("|"))===KEY.b;
+  tries++;
+  if(okA&&okB){
+    open=true;tone(523,.15,.08,"triangle");setTimeout(()=>tone(659,.15,.08,"triangle"),120);setTimeout(()=>tone(784,.4,.08,"triangle"),240);
+    stage.classList.add("open");setTimeout(()=>stage.classList.add("swing"),520);
+    msg.className="msg ok";msg.innerHTML=`Geöffnet! Stark gerechnet.<small>Versuche: ${tries} · Weiter geht's mit Aufgabe 10.</small>`;
+    const cs=["#d6a443","#7be0a6","#f4f7f8","#ff8a73","#f3d27e"];
+    if(!matchMedia("(prefers-reduced-motion:reduce)").matches)for(let k=0;k<70;k++){const c=document.createElement("div");c.className="conf";c.style.left=Math.random()*100+"vw";c.style.background=cs[k%cs.length];c.style.animationDuration=(1.8+Math.random()*1.8)+"s";c.style.animationDelay=(Math.random()*.6)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),4500)}
+  }else{
+    tone(140,.25,.07,"sawtooth");
+    lock.classList.remove("shake");void lock.offsetWidth;lock.classList.add("shake");
+    const t=okA?"Teil a stimmt – bei Teil b steckt noch ein Fehler.":okB?"Teil b stimmt – bei Teil a steckt noch ein Fehler.":"Weder Teil a noch Teil b stimmen schon.";
+    msg.className="msg bad";msg.innerHTML=`Das Schloss bleibt zu.<small>${t} Versuch ${tries}.</small>`;
+  }
+};
+document.getElementById("reset").onclick=()=>{open=false;tries=0;stage.classList.remove("open","swing");wheels.forEach(w=>w.set(0));msg.className="msg";msg.textContent=""};
+}
+</script>
+</body>
+</html>
